@@ -1,3 +1,4 @@
+
 package com.example.Shoes_shop.service;
 
 import java.util.List;
@@ -19,57 +20,114 @@ public class ClienteService {
     @Autowired
     private ClienteRepository clienteRepository;
 
-    public ClienteDTO convertirDTO(Cliente cliente){
+    // Convertir entidad Cliente a ClienteDTO
+    public ClienteDTO convertirDTO(Cliente cliente) {
+
         ClienteDTO clienteDTO = new ClienteDTO();
+
         clienteDTO.setId(cliente.getId());
+        clienteDTO.setRut(cliente.getRut());
         clienteDTO.setNombre(cliente.getNombre());
         clienteDTO.setTelefono(cliente.getTelefono());
-        
-        if (cliente.getBoletas()!= null) {
-            clienteDTO.setBoletasId(cliente.getBoletas().stream().map(Boleta::getId).toList());
+        clienteDTO.setCorreo(cliente.getCorreo());
+        clienteDTO.setDireccion(cliente.getDireccion());
+
+        if (cliente.getComuna() != null) {
+            clienteDTO.setComunaId(cliente.getComuna().getId());
         }
+
+        if (cliente.getBoletas() != null) {
+            clienteDTO.setBoletasId(
+                cliente.getBoletas()
+                    .stream()
+                    .map(Boleta::getId)
+                    .toList()
+            );
+        }
+
         return clienteDTO;
     }
 
-    public List<ClienteDTO> obtenertodos(){
-        return clienteRepository.findAll().stream().map(this::convertirDTO).toList();
+    // Obtener todos los clientes
+    public List<ClienteDTO> obtenertodos() {
+        return clienteRepository.findAll()
+                .stream()
+                .map(this::convertirDTO)
+                .toList();
     }
 
-    public ClienteDTO buscarPorId(Integer id){
-        Cliente cliente = clienteRepository.findById(id).orElseThrow(()-> new RuntimeException("Cliente no encontrado"));
+    // Buscar cliente por ID
+    public ClienteDTO buscarPorId(Integer id) {
+
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() ->
+                    new RuntimeException("Cliente no encontrado")
+                );
+
         return convertirDTO(cliente);
     }
 
-    public Cliente guardarCliente(Cliente cliente){
+    // Guardar cliente
+    public Cliente guardarCliente(Cliente cliente) {
         return clienteRepository.save(cliente);
     }
 
-    public Cliente actualizarCliente(Integer id,Cliente cliente){
-        Cliente client = clienteRepository.findById(id).orElseThrow(()-> new RuntimeException("Cliente no encontrado en los resgitros"));
-        if (cliente.getRut()!=null) {
-            client.setRut(cliente.getRut());
+    // Actualizar cliente
+    public Cliente actualizarCliente(Integer id, Cliente cliente) {
+
+        Cliente existente = clienteRepository.findById(id)
+                .orElseThrow(() ->
+                    new RuntimeException("Cliente no encontrado")
+                );
+
+        if (cliente.getRut() != null) {
+            existente.setRut(cliente.getRut());
         }
-        if (cliente.getNombre()!=null) {
-            client.setNombre(cliente.getNombre());
+
+        if (cliente.getNombre() != null) {
+            existente.setNombre(cliente.getNombre());
         }
-        if (cliente.getTelefono()!=null) {
-            client.setTelefono(cliente.getTelefono());
+
+        if (cliente.getTelefono() != null) {
+            existente.setTelefono(cliente.getTelefono());
         }
-        if (cliente.getBoletas()!=null) {
-            client.setBoletas(cliente.getBoletas());
+
+        if (cliente.getCorreo() != null) {
+            existente.setCorreo(cliente.getCorreo());
         }
-        return clienteRepository.save(client);
+
+        if (cliente.getDireccion() != null) {
+            existente.setDireccion(cliente.getDireccion());
+        }
+
+        if (cliente.getComuna() != null) {
+            existente.setComuna(cliente.getComuna());
+        }
+
+        if (cliente.getBoletas() != null) {
+            existente.setBoletas(cliente.getBoletas());
+        }
+
+        return clienteRepository.save(existente);
     }
 
-    public String eliminarCliente(Integer id){
+    // Eliminar cliente
+    public String eliminarCliente(Integer id) {
+
         try {
-            Cliente cliente = clienteRepository.findById(id).orElseThrow(()-> new RuntimeException("¡Imposible eliminar! El cliente con el id" + id + "no existe"));
+            Cliente cliente = clienteRepository.findById(id)
+                    .orElseThrow(() ->
+                        new RuntimeException(
+                            "No existe el cliente con ID " + id
+                        )
+                    );
+
             clienteRepository.delete(cliente);
-            return "El cliente '" + cliente.getId() + "' ha sido eliminado exitosamente";
+
+            return "Cliente eliminado correctamente";
+
         } catch (Exception e) {
             return e.getMessage();
         }
     }
-
 }
-
