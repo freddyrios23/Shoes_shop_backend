@@ -1,3 +1,4 @@
+
 package com.example.Shoes_shop.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,13 +32,18 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
+        DaoAuthenticationProvider authProvider =
+                new DaoAuthenticationProvider(userDetailsService);
+
         authProvider.setPasswordEncoder(passwordEncoder());
+
         return authProvider;
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration config) throws Exception {
+
         return config.getAuthenticationManager();
     }
 
@@ -47,46 +53,143 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
+
         http
             .cors(Customizer.withDefaults())
+
             .csrf(csrf -> csrf.disable())
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+            .sessionManagement(session -> session
+                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
             .authorizeHttpRequests(auth -> auth
-                // Rutas públicas: Autenticación, Documentación Swagger y OpenAPI
+
+                // Autenticación y documentación pública
                 .requestMatchers("/api/v1/auth/**").permitAll()
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                .requestMatchers(
+                        "/swagger-ui/**",
+                        "/v3/api-docs/**",
+                        "/swagger-ui.html"
+                ).permitAll()
 
-                // Consultas de catálogo públicas
-                .requestMatchers(HttpMethod.GET, "/api/v1/zapatillas/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/marcas/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/color/**", "/api/v1/colores/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/tipos/**", "/api/v1/tipos_zapatillas/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/material/**", "/api/v1/materiales/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/talla/**", "/api/v1/tallass_zapatillas/**").permitAll()
+                // Consultas públicas del catálogo
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/zapatillas/**"
+                ).permitAll()
 
-                // Gestión de Zapatillas y Catálogo (Crear, Editar, Eliminar): ADMIN y VENDEDOR
-                .requestMatchers(HttpMethod.POST, "/api/v1/zapatillas/**").hasAnyRole("ADMIN", "VENDEDOR")
-                .requestMatchers(HttpMethod.PATCH, "/api/v1/zapatillas/**").hasAnyRole("ADMIN", "VENDEDOR")
-                .requestMatchers(HttpMethod.PUT, "/api/v1/zapatillas/**").hasAnyRole("ADMIN", "VENDEDOR")
-                .requestMatchers(HttpMethod.DELETE, "/api/v1/zapatillas/**").hasRole("ADMIN")
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/marcas/**"
+                ).permitAll()
 
-                // Compras y Boletas: CLIENTE, VENDEDOR y ADMIN
-                .requestMatchers(HttpMethod.POST, "/api/v1/compras/**").hasAnyRole("CLIENTE", "VENDEDOR", "ADMIN")
-                .requestMatchers("/api/v1/boleta/**", "/api/v1/boletas/**").hasAnyRole("CLIENTE", "VENDEDOR", "ADMIN")
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/color/**",
+                        "/api/v1/colores/**"
+                ).permitAll()
 
-                // Clientes, Comunas, Regiones y Métodos de envío/pago
-                .requestMatchers(HttpMethod.GET, "/api/v1/comunas/**", "/api/v1/region/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/metodos_envio/**", "/api/v1/metodo_pago/**").permitAll()
-                .requestMatchers("/api/v1/clientes/**").hasAnyRole("ADMIN", "VENDEDOR", "CLIENTE")
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/tipos/**",
+                        "/api/v1/tipos_zapatillas/**"
+                ).permitAll()
 
-                // Cualquier otra solicitud requiere estar autenticado
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/material/**",
+                        "/api/v1/materiales/**"
+                ).permitAll()
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/talla/**",
+                        "/api/v1/tallass_zapatillas/**"
+                ).permitAll()
+
+                // Administración de zapatillas: solamente ADMIN
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/v1/zapatillas/**"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                        HttpMethod.PUT,
+                        "/api/v1/zapatillas/**"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                        HttpMethod.PATCH,
+                        "/api/v1/zapatillas/**"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/api/v1/zapatillas/**"
+                ).hasRole("ADMIN")
+
+                // Registrar compras: solamente CLIENTE
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/v1/compras/**"
+                ).hasRole("CLIENTE")
+
+                // Consultar boletas: ADMIN y VENDEDOR
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/boleta",
+                        "/api/v1/boleta/**",
+                        "/api/v1/boletas",
+                        "/api/v1/boletas/**"
+                ).hasAnyRole("ADMIN", "VENDEDOR")
+
+                // Registrar boletas directamente: solamente ADMIN
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/v1/boleta",
+                        "/api/v1/boleta/**",
+                        "/api/v1/boletas",
+                        "/api/v1/boletas/**"
+                ).hasRole("ADMIN")
+
+                // Bloquear otros métodos de boletas no autorizados
+                .requestMatchers(
+                        "/api/v1/boleta/**",
+                        "/api/v1/boletas/**"
+                ).denyAll()
+
+                // Comunas y regiones públicas
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/comunas/**",
+                        "/api/v1/region/**"
+                ).permitAll()
+
+                // Métodos de envío y pago públicos
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/metodos_envio/**",
+                        "/api/v1/metodo_pago/**"
+                ).permitAll()
+
+                // Acceso a clientes para usuarios autenticados
+                .requestMatchers(
+                        "/api/v1/clientes/**"
+                ).hasAnyRole("ADMIN", "VENDEDOR", "CLIENTE")
+
+                // El resto requiere autenticación
                 .anyRequest().authenticated()
             )
+
             .authenticationProvider(authenticationProvider())
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+            .addFilterBefore(
+                    jwtAuthFilter,
+                    UsernamePasswordAuthenticationFilter.class
+            );
 
         return http.build();
     }
 }
-

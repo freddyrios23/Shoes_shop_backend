@@ -1,6 +1,5 @@
-package com.example.Shoes_shop.dto;
 
-import com.example.Shoes_shop.model.Role;
+package com.example.Shoes_shop.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -27,6 +26,4 @@ public class RegisterRequestDTO {
     @NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
     private String password;
-
-    private Role role; // Si no se especifica, por defecto será CLIENTE
 }
