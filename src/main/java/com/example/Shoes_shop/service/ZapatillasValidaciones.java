@@ -24,12 +24,12 @@ public class ZapatillasValidaciones {
 
         try {
             BoletaDTO resultado = webClientBuilder.build()
-                .get()
-                .uri("http://shoes-shop/api/v1/boleta/buscar-por-zapatilla/" + id)
-                .retrieve()
-                .onStatus(HttpStatusCode::is4xxClientError, response -> Mono.empty())
-                .bodyToMono(BoletaDTO.class)
-                .block();
+                    .get()
+                    .uri("http://shoes-shop/api/v1/boleta/buscar-por-zapatilla/" + id)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is4xxClientError, response -> Mono.empty())
+                    .bodyToMono(BoletaDTO.class)
+                    .block();
 
             if (resultado != null) {
                 return resultado;
@@ -58,9 +58,12 @@ public class ZapatillasValidaciones {
         dto.setId(zapatilla.getId());
         dto.setNombre(zapatilla.getNombre());
         dto.setPrecio(zapatilla.getPrecio());
+        dto.setStock(zapatilla.getStock());
         dto.setImagen(zapatilla.getImagen());
-        dto.setMarcaId(zapatilla.getMarca().getId());
-        dto.setNombreMarca(zapatilla.getMarca().getNombre());
+        if (zapatilla.getMarca() != null) {
+            dto.setMarcaId(zapatilla.getMarca().getId());
+            dto.setNombreMarca(zapatilla.getMarca().getNombre());
+        }
 
         dto.setBoleta(obtenerBoleta(zapatilla.getId()));
 
