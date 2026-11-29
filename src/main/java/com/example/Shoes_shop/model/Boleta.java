@@ -53,12 +53,11 @@ public class Boleta {
     private List<Boletas> boletas;
 
     @ManyToOne
-    @JoinColumn(name = "metodoEnvio_id", referencedColumnName = "id") // <- Obliga a buscar camelCase
+    @JoinColumn(name = "metodo_envio_id", referencedColumnName = "id")
     private MetodoEnvio metodoEnvio;
 
-    // Busca la relación con MetodoPago y cámbiala a:
     @ManyToOne
-    @JoinColumn(name = "metodoPago_id", referencedColumnName = "id")  // <- Obliga a buscar camelCase
+    @JoinColumn(name = "metodo_pago_id", referencedColumnName = "id")
     private MetodoPago metodoPago;
 
     @ManyToOne
