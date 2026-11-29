@@ -11,4 +11,5 @@ public class BoletaDTO {
     private Integer total;
     private Integer cantidad;
     private List<Integer> zapatillasId;
+    private String estado;
 }
