@@ -17,7 +17,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Data
 @Builder
@@ -35,14 +37,18 @@ public class Boleta {
     @Column(nullable = false)
     private LocalDate fecha;
 
-    @Column(nullable = false)
+    @NotNull
     @Min(value = 1)
+    @Column(nullable = false)
     private Integer total;
 
+    @NotNull
+    @Min(value = 1, message = "debe llevar al menos 1 zapatilla")
     @Column(nullable = false)
-    @Min(value = 1,message = "debe llevar al menos 1 zapatilla")
     private Integer cantidad;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @OneToMany(mappedBy = "boleta")
     private List<Boletas> boletas;
 
@@ -58,4 +64,10 @@ public class Boleta {
     @ManyToOne
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @ManyToOne
+    @JoinColumn(name = "estado_carrito_id")
+    private EstadoCarrito estadoCarrito;
 }

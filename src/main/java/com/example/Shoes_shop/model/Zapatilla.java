@@ -17,7 +17,10 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
+
 
 @Data
 @Builder
@@ -50,8 +53,19 @@ public class Zapatilla {
     @OneToMany(mappedBy = "zapatilla")
     private List<Colores> colores;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToMany(mappedBy = "zapatilla")
+    private List<Boletas> boletas;
+
     @ManyToOne
     @JoinColumn(name = "sexo_id")
     private Sexo sexo;
+
+    @OneToMany(mappedBy = "zapatilla")
+    private List<Tallas> tallas;
+
+    @OneToMany(mappedBy = "zapatilla")
+    private List<Materiales> materiales;
 }
 

@@ -7,21 +7,29 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+
 import lombok.Data;
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
+
 @Data
 @Entity
 @Table(name = "materiales_zapatillas")
 public class Materiales {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JoinColumn(name = "zapatilla_id")
     private Zapatilla zapatilla;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JoinColumn(name = "material_id")
     private Material material;
-
 }
