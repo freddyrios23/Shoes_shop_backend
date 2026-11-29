@@ -80,6 +80,26 @@ public class ZapatillaController {
     }
 
     @Operation(
+        summary = "Buscar zapatillas por marca",
+        description = "Obtiene todas las zapatillas asociadas a una marca específica (por ejemplo: Nike, Adidas, Puma)"
+    )
+    @GetMapping(value = "/buscar-por-marca/{marca}", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<CollectionModel<EntityModel<ZapatillaDTO>>> porMarca(@PathVariable String marca) {
+        List<EntityModel<ZapatillaDTO>> zapatillas = zapatillaService.buscarPorMarca(marca).stream()
+                .map(assembler::toModel)
+                .collect(Collectors.toList());
+
+        if (zapatillas.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(CollectionModel.of(
+                zapatillas,
+                linkTo(methodOn(ZapatillaController.class).porMarca(marca)).withSelfRel()
+        ));
+    }
+
+    @Operation(
         summary = "Agregar Zapatilla",
         description = "Registra una nueva zapatilla en el sistema"
     )
