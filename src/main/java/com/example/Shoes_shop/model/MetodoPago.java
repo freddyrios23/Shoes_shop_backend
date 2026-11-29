@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "metodoPago")
+@Table(name = "metodo_pago")
 public class MetodoPago {
 
     @Id

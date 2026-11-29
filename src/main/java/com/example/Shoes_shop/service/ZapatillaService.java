@@ -34,6 +34,15 @@ public class ZapatillaService {
         return zapatillaRepository.findAll().stream().map(zapatillasValidaciones::convertirADTO).toList();
     }
 
+    public List<ZapatillaDTO> buscarPorMarca(String marca) {
+        log.info("Buscando zapatillas por marca: {}", marca);
+
+        return zapatillaRepository.findByMarca_NombreIgnoreCase(marca)
+                .stream()
+                .map(zapatillasValidaciones::convertirADTO)
+                .toList();
+    }
+
     public ZapatillaDTO buscarPorId(Integer id) {
         log.info("Buscando zapatilla con id {}", id);
 
