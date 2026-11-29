@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.example.Shoes_shop.dto.ZapatillaDTO;
 import com.example.Shoes_shop.model.Zapatilla;
 import com.example.Shoes_shop.repository.ZapatillaRepository;
+import com.example.Shoes_shop.repository.MarcaRepository;
+import com.example.Shoes_shop.model.Marca;
 
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +24,9 @@ public class ZapatillaService {
 
     @Autowired
     private ZapatillasValidaciones zapatillasValidaciones;
+
+    @Autowired
+    private MarcaRepository marcaRepository;
 
     public List<ZapatillaDTO> obtenerTodas() {
         log.info("Obteniendo todas las zapatillas");
@@ -42,7 +47,7 @@ public class ZapatillaService {
         log.info("Buscando zapatilla con id {}", id);
 
         Zapatilla zapatilla = zapatillaRepository.findById(id)
-                    .orElseThrow(() -> {
+                .orElseThrow(() -> {
                     log.warn("No existe zapatilla con id {}", id);
                     return new RuntimeException("¡La Zapatilla no encontrada!");
                 });
@@ -55,6 +60,17 @@ public class ZapatillaService {
     public ZapatillaDTO guardarZapatilla(Zapatilla zapatilla) {
         log.info("Guardando zapatilla {}", zapatilla.getNombre());
 
+        if (zapatilla.getStock() == null) {
+            zapatilla.setStock(0);
+        }
+        validarPrecioYStock(zapatilla.getPrecio(), zapatilla.getStock());
+        if (zapatilla.getMarca() == null || zapatilla.getMarca().getId() == null) {
+            throw new IllegalArgumentException("Debe seleccionar una marca");
+        }
+        Marca marca = marcaRepository.findById(zapatilla.getMarca().getId())
+                .orElseThrow(() -> new IllegalArgumentException("La marca seleccionada no existe"));
+        zapatilla.setMarca(marca);
+
         Zapatilla nuevaZapatilla = zapatillaRepository.save(zapatilla);
 
         log.info("Zapatilla guardada exitosamente con id {}", nuevaZapatilla.getId());
@@ -66,7 +82,7 @@ public class ZapatillaService {
         log.info("Actualizando zapatilla con id {}", id);
 
         Zapatilla zapato = zapatillaRepository.findById(id)
-                    .orElseThrow(() -> {
+                .orElseThrow(() -> {
                     log.warn("No existe zapatilla con id {}", id);
                     return new RuntimeException("¡La zapatilla no existe en los registros!");
                 });
@@ -76,15 +92,27 @@ public class ZapatillaService {
         }
 
         if (zapatilla.getPrecio() != null) {
+            if (zapatilla.getPrecio() < 0) {
+                throw new IllegalArgumentException("El precio no puede ser negativo");
+            }
             zapato.setPrecio(zapatilla.getPrecio());
+        }
+
+        if (zapatilla.getStock() != null) {
+            if (zapatilla.getStock() < 0) {
+                throw new IllegalArgumentException("El stock no puede ser negativo");
+            }
+            zapato.setStock(zapatilla.getStock());
         }
 
         if (zapatilla.getImagen() != null) {
             zapato.setImagen(zapatilla.getImagen());
         }
 
-        if (zapatilla.getMarca() != null) {
-            zapato.setMarca(zapatilla.getMarca());
+        if (zapatilla.getMarca() != null && zapatilla.getMarca().getId() != null) {
+            Marca marca = marcaRepository.findById(zapatilla.getMarca().getId())
+                    .orElseThrow(() -> new IllegalArgumentException("La marca seleccionada no existe"));
+            zapato.setMarca(marca);
         }
 
         Zapatilla zapatillaActualizada = zapatillaRepository.save(zapato);
@@ -94,26 +122,23 @@ public class ZapatillaService {
         return zapatillaActualizada;
     }
 
-    public String eliminarZapatilla(Integer id) {
+    public void eliminarZapatilla(Integer id) {
         log.info("Intentando eliminar zapatilla con id {}", id);
 
-        try {
-            Zapatilla zapatilla = zapatillaRepository.findById(id)
-                    .orElseThrow(() -> {
-                        log.warn("No existe zapatilla con id {}", id);
-                        return new RuntimeException(
-                                "¡Imposible eliminar! La zapatilla con el id " + id + " no existe");
-                    });
+        Zapatilla zapatilla = zapatillaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "La zapatilla con el id " + id + " no existe"));
 
-            zapatillaRepository.delete(zapatilla);
+        zapatillaRepository.delete(zapatilla);
+        log.info("Zapatilla eliminada correctamente: {}", zapatilla.getNombre());
+    }
 
-            log.info("Zapatilla eliminada correctamente: {}", zapatilla.getNombre());
-
-            return "La zapatilla '" + zapatilla.getNombre() + "' ha sido eliminada exitosamente.";
-
-        } catch (Exception e) {
-            log.error("Error al eliminar zapatilla con id {}", id, e);
-            return e.getMessage();
+    private void validarPrecioYStock(Integer precio, Integer stock) {
+        if (precio == null || precio < 0) {
+            throw new IllegalArgumentException("El precio es obligatorio y no puede ser negativo");
+        }
+        if (stock == null || stock < 0) {
+            throw new IllegalArgumentException("El stock es obligatorio y no puede ser negativo");
         }
     }
 }
