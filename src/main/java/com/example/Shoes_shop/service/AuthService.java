@@ -1,3 +1,4 @@
+
 package com.example.Shoes_shop.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,15 +33,20 @@ public class AuthService {
     @Autowired
     private AuthenticationManager authenticationManager;
 
+    // REGISTRO DE USUARIOS
     public AuthResponseDTO register(RegisterRequestDTO request) {
+
         log.info("Registrando usuario con email: {}", request.getEmail());
 
+        // Comprobar si el correo ya está registrado
         if (usuarioRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("El email ya se encuentra registrado");
         }
 
-        Role userRole = request.getRole() != null ? request.getRole() : Role.CLIENTE;
+        // Todos los registros públicos tendrán el rol CLIENTE
+        Role userRole = Role.CLIENTE;
 
+        // Crear usuario y cifrar su contraseña
         Usuario usuario = Usuario.builder()
                 .nombre(request.getNombre())
                 .email(request.getEmail())
@@ -48,9 +54,13 @@ public class AuthService {
                 .role(userRole)
                 .build();
 
+        // Guardar usuario en la base de datos
         usuarioRepository.save(usuario);
+
+        // Generar token JWT
         String jwtToken = jwtService.generateToken(usuario);
 
+        // Devolver información de autenticación
         return AuthResponseDTO.builder()
                 .token(jwtToken)
                 .email(usuario.getEmail())
@@ -59,9 +69,12 @@ public class AuthService {
                 .build();
     }
 
+    // INICIO DE SESIÓN
     public AuthResponseDTO login(LoginRequestDTO request) {
+
         log.info("Iniciando sesión para: {}", request.getEmail());
 
+        // Validar correo y contraseña
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
@@ -69,11 +82,14 @@ public class AuthService {
                 )
         );
 
+        // Buscar usuario autenticado
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
+        // Generar token JWT
         String jwtToken = jwtService.generateToken(usuario);
 
+        // Devolver información del usuario y token
         return AuthResponseDTO.builder()
                 .token(jwtToken)
                 .email(usuario.getEmail())

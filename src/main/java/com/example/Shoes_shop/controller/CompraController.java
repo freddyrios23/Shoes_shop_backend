@@ -3,6 +3,7 @@ package com.example.Shoes_shop.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,10 +29,15 @@ public class CompraController {
     @PostMapping
     @Operation(summary = "Registrar una compra completa")
     public ResponseEntity<CompraResponseDTO> registrarCompra(
-            @Valid @RequestBody CompraRequestDTO compra) {
+            @Valid @RequestBody CompraRequestDTO compra,
+            Authentication authentication) {
 
+        // Obtenemos el correo del usuario autenticado mediante JWT
+        String correoUsuario = authentication.getName();
+
+        // Registramos la compra asociada al usuario autenticado
         CompraResponseDTO respuesta =
-                compraService.registrarCompra(compra);
+                compraService.registrarCompra(compra, correoUsuario);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
