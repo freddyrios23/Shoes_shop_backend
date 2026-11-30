@@ -48,6 +48,7 @@ public class Zapatilla {
     @NotNull(message = "El stock es obligatorio")
     @Min(value = 0, message = "El stock no puede ser negativo")
     @Column(nullable = false, columnDefinition = "integer default 0")
+    @Builder.Default
     private Integer stock = 0;
 
     @Column(length = 255)
