@@ -10,10 +10,16 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOriginPatterns("http://localhost:5173", "https://*.onrender.com", "http://localhost:*")
+                .allowedOriginPatterns(
+                    "http://localhost:5173",
+                    "https://*.onrender.com",
+                    "https://shoes-shop-react-xi.vercel.app",
+                    "http://localhost:*"
+                )
                 .allowedMethods("GET", "POST", "PATCH", "DELETE", "PUT", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(true)
                 .maxAge(3600);
     }
 }
+
